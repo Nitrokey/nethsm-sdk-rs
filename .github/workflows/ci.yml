@@ -20,15 +20,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: gh extension install github/gh-actions-lock --pin v0.4.1
-      - run: gh actions-lock --verify
+      - uses: github/gh-actions-lock@verify/v0.5.1
 
   check:
     name: Check library
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
-    - uses: dtolnay/rust-toolchain@stable
+    - name: install Rust
+      run: rustup toolchain install stable
     - name: Check library
       run: cargo check --all-targets
 
@@ -51,7 +51,8 @@ jobs:
     continue-on-error: ${{ matrix.tag == 'testing' }}
     steps:
     - uses: actions/checkout@v7
-    - uses: dtolnay/rust-toolchain@stable
+    - name: install Rust
+      run: rustup toolchain install stable
     - name: Run tests
       run: cargo test
       env:
@@ -62,9 +63,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
-    - uses: dtolnay/rust-toolchain@stable
-      with:
-        components: "rustfmt"
+    - name: install Rust
+      run: rustup toolchain install stable && rustup component add rustfmt
     - name: Run rustfmt
       run: cargo fmt -- --check
 
@@ -73,9 +73,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
-    - uses: dtolnay/rust-toolchain@stable
-      with:
-        components: "clippy"
+    - name: install Rust
+      run: rustup toolchain install stable && rustup component add clippy
     - name: Run clippy
       run: cargo clippy --all-features --all-targets
 
@@ -84,6 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
-    - uses: dtolnay/rust-toolchain@1.87
+    - name: install Rust
+      run: rustup toolchain install 1.87
     - name: Check library
       run: cargo check --all-features
